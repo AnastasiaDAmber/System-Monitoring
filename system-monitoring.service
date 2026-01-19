@@ -1,0 +1,25 @@
+[Unit]
+Description=System Monitoring Daemon
+Documentation=https://github.com/AnastasiaDAmber/System-Monitoring
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/system-monitoring-daemon -port 50051 -config /etc/system-monitoring/config.json
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=system-monitoring
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/tmp
+
+[Install]
+WantedBy=multi-user.target
+

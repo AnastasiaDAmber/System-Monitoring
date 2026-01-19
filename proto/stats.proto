@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package stats;
+
+option go_package = "system-monitoring/proto";
+
+// Сервис для получения статистики системы
+service StatsService {
+  // Получение статистики через однонаправленный поток
+  rpc GetStats(StatsRequest) returns (stream StatsResponse);
+}
+
+// Запрос на получение статистики
+message StatsRequest {
+  int32 interval_seconds = 1;  // N - интервал выдачи статистики в секундах
+  int32 window_seconds = 2;    // M - окно усреднения в секундах
+}
+
+// Ответ со статистикой
+message StatsResponse {
+  int64 timestamp = 1;         // Временная метка
+  LoadAverage load_avg = 2;    // Средняя загрузка системы
+  CPUStats cpu = 3;            // Статистика CPU
+  DiskStats disk = 4;          // Статистика дисков
+  NetworkStats network = 5;    // Статистика сети
+}
+
+// Средняя загрузка системы
+message LoadAverage {
+  double load1 = 1;
+  double load5 = 2;
+  double load15 = 3;
+}
+
+// Статистика CPU
+message CPUStats {
+  double user_percent = 1;     // % в user mode
+  double system_percent = 2;   // % в system mode
+  double idle_percent = 3;     // % idle
+}
+
+// Статистика дисков
+message DiskStats {
+  DiskIO io = 1;               // Общая статистика I/O
+  repeated Filesystem filesystems = 2; // Информация по файловым системам
+}
+
+// I/O статистика дисков
+message DiskIO {
+  double tps = 1;              // Transfers per second
+  double kb_per_sec = 2;       // Kilobytes per second (read+write)
+}
+
+// Информация о файловой системе
+message Filesystem {
+  string mount_point = 1;      // Точка монтирования
+  int64 used_mb = 2;           // Использовано мегабайт
+  double used_percent = 3;     // % использовано от доступного
+  int64 used_inodes = 4;       // Использовано inode
+  double used_inodes_percent = 5; // % использовано inode
+}
+
+// Статистика сети
+message NetworkStats {
+  repeated ProtocolStats protocols = 1;  // Top talkers по протоколам
+  repeated TrafficStats traffic = 2;      // Top talkers по трафику
+  repeated ListeningSocket listening = 3; // Слушающие сокеты
+  TCPConnections tcp_connections = 4;    // Статистика TCP соединений
+}
+
+// Статистика по протоколам
+message ProtocolStats {
+  string protocol = 1;         // Название протокола (TCP, UDP, ICMP, etc)
+  int64 bytes = 2;             // Байт за период
+  double percent = 3;          // % от суммы всех байт
+}
+
+// Статистика по трафику
+message TrafficStats {
+  string source = 1;           // source ip:port
+  string destination = 2;      // destination ip:port
+  string protocol = 3;         // Протокол
+  double bytes_per_sec = 4;    // Байт в секунду
+}
+
+// Слушающий сокет
+message ListeningSocket {
+  string command = 1;          // Команда
+  int32 pid = 2;               // PID процесса
+  string user = 3;             // Пользователь
+  string protocol = 4;         // Протокол (TCP/UDP)
+  int32 port = 5;              // Порт
+}
+
+// Статистика TCP соединений
+message TCPConnections {
+  int32 established = 1;       // ESTABLISHED
+  int32 fin_wait = 2;          // FIN_WAIT
+  int32 syn_recv = 3;          // SYN_RECV
+  int32 time_wait = 4;         // TIME_WAIT
+  int32 close_wait = 5;        // CLOSE_WAIT
+  int32 other = 6;             // Другие состояния
+}
+
