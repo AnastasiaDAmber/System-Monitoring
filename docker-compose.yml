@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  system-monitoring:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: system-monitoring-daemon
+    ports:
+      - "50051:50051"
+    volumes:
+      - ./config.example.json:/etc/system-monitoring/config.json:ro
+      - /proc:/proc:ro
+      - /sys:/sys:ro
+      - /dev:/dev:ro
+    privileged: true  # Required for reading /proc and /sys from host
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge
+

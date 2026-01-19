@@ -1,0 +1,10 @@
+{
+  "port": 50051,
+  "enabled": {
+    "load_average": true,
+    "cpu": true,
+    "disk": true,
+    "network": true
+  }
+}
+
